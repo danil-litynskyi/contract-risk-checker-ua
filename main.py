@@ -1,16 +1,64 @@
-# This is a sample Python script.
+import streamlit as st
+from services.document_parser import extract_document_text
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+st.set_page_config(
+    page_title="Contract Risk Checker UA",
+    page_icon="⚖️",
+    layout="wide",
+)
 
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
+st.title("⚖️ Contract Risk Checker UA")
+
+st.subheader(
+    "AI-powered preliminary contract analysis"
+)
+
+st.markdown(
+    """
+    Analyze service agreements under Ukrainian law.
+
+    Upload your contract to identify potential
+    legal risks and receive preliminary recommendations.
+    """
+)
+st.divider()
+uploaded_file = st.file_uploader(
+    "Upload your service agreement",
+    type=["pdf", "docx"],
+    accept_multiple_files=False,
+)
+
+if isinstance(uploaded_file, list):
+    st.error("Please upload one file at a time.")
 
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+elif uploaded_file is not None:
+    st.success(
+        f"Successfully uploaded: {uploaded_file.name}"
+    )
+
+    if st.button("Extract document text"):
+        try:
+            text = extract_document_text(
+                uploaded_file.name,
+                uploaded_file.getvalue(),
+            )
+
+            st.success("Text extracted successfully!")
+
+            st.text_area(
+                "Extracted document text",
+                value=text,
+                height=300,
+            )
+
+            st.caption(
+                f"Extracted characters: {len(text)}"
+            )
+
+        except Exception as error:
+            st.error(
+                f"Document processing failed: {error}"
+            )

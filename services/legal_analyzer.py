@@ -3,7 +3,7 @@ from typing import Literal
 from dotenv import load_dotenv
 from openai import OpenAI
 from pydantic import BaseModel, Field
-from legal.legislation import LEGISLATION
+from legal.legislation import get_provisions_for_categories
 load_dotenv()
 
 client = OpenAI()
@@ -25,6 +25,20 @@ class LegalBasis(BaseModel):
     ]
 
 
+class PreliminaryClassification(BaseModel):
+    document_type: Literal["service_agreement", "other"]
+
+    categories: list[
+        Literal[
+            "service_scope",
+            "pricing",
+            "performance",
+            "damages",
+            "termination",
+        ]
+    ]
+
+
 class ContractRisk(BaseModel):
     risk_level: Literal["low", "medium", "high"]
     clause: str = Field(
@@ -41,16 +55,30 @@ class ContractAnalysis(BaseModel):
     risks: list[ContractRisk]
 
 
-def get_legal_context() -> str:
+def get_legal_context(categories: list[str]) -> str:
+    provisions = get_provisions_for_categories(categories)
+
     return json.dumps(
-        LEGISLATION,
+        provisions,
         ensure_ascii=False,
         indent=2,
     )
 
 
 def analyze_contract(contract_text: str) -> ContractAnalysis:
-    legal_context = get_legal_context()
+    classification = classify_contract(contract_text)
+
+    if classification.document_type == "other":
+        return ContractAnalysis(
+            document_type="other",
+            overall_assessment=(
+                "The uploaded document does not appear to be "
+                "a service agreement. No legal risk analysis was performed."
+            ),
+            risks=[],
+        )
+    legal_context = get_legal_context(classification.categories)
+    print("CLASSIFICATION:", classification.categories)
 
     response = client.responses.parse(
         model="gpt-5.4-mini",
@@ -110,5 +138,49 @@ def analyze_contract(contract_text: str) -> ContractAnalysis:
 
     if response.output_parsed is None:
         raise ValueError("The model did not return a structured analysis.")
+
+    analysis = response.output_parsed
+
+    allowed_articles = {
+        provision["article"]
+        for provision in get_provisions_for_categories(
+            classification.categories
+        )
+    }
+
+
+
+    return analysis
+
+
+def classify_contract(contract_text: str) -> PreliminaryClassification:
+    response = client.responses.parse(
+        model="gpt-5.4-mini",
+        instructions=(
+            "You are a document classification assistant "
+            "specializing in Ukrainian service agreements. "
+
+            "Determine whether the document is a service agreement. "
+
+            "Identify all relevant categories of potential "
+            "legal issues in the document. "
+
+            "Available categories are: "
+            "service_scope, pricing, performance, damages, termination. "
+
+            "Do not provide legal conclusions. "
+            "Only classify the document and identify relevant categories. "
+
+            "If the document is not a service agreement, "
+            "set document_type to 'other' and return an empty categories list."
+        ),
+        input=contract_text,
+        text_format=PreliminaryClassification,
+    )
+
+    if response.output_parsed is None:
+        raise ValueError(
+            "The model did not return a classification."
+        )
 
     return response.output_parsed

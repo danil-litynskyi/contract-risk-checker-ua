@@ -1,4 +1,5 @@
 from legal.legislation import LEGISLATION, search_legal_provisions
+from legal.legislation import get_provisions_for_categories
 
 
 def test_legislation_contains_eight_provisions():
@@ -70,3 +71,18 @@ def test_search_damages_returns_article_623():
     }
 
     assert "623" in article_numbers
+
+
+def test_get_provisions_for_categories_removes_duplicates():
+    provisions = get_provisions_for_categories(
+        ["service_scope", "performance"]
+    )
+
+    article_numbers = [
+        provision["article"]
+        for provision in provisions
+    ]
+
+    assert len(article_numbers) == len(set(article_numbers))
+    assert "901" in article_numbers
+    assert len(article_numbers) == 4

@@ -194,6 +194,18 @@ LEGISLATION = {
 }
 
 
+LEGAL_CATEGORIES = {
+    "termination": ["651", "907"],
+    "damages": ["623", "906"],
+    "pricing": ["632", "903"],
+    "performance": ["610", "611", "901"],
+    "service_scope": ["638", "901"],
+}
+
+def get_relevant_articles(category: str) -> list[str]:
+    return LEGAL_CATEGORIES.get(category, [])
+
+
 def search_legal_provisions(keyword: str) -> list[dict]:
     results = []
 
@@ -206,3 +218,28 @@ def search_legal_provisions(keyword: str) -> list[dict]:
             results.append(provision)
 
     return results
+
+
+def get_relevant_provisions(category: str) -> list[dict]:
+    article_numbers = get_relevant_articles(category)
+
+    return [
+        LEGISLATION[number]
+        for number in article_numbers
+        if number in LEGISLATION
+    ]
+
+
+def get_provisions_for_categories(
+    categories: list[str],
+) -> list[dict]:
+    provisions = {}
+
+    for category in categories:
+        for provision in get_relevant_provisions(category):
+            article_number = provision["article"]
+            provisions[article_number] = provision
+
+    return list(provisions.values())
+
+print(get_provisions_for_categories(["service_scope", "performance"]))

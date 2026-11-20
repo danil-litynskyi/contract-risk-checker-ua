@@ -45,10 +45,12 @@ def test_empty_legal_basis_is_allowed():
 
 def test_contract_analysis_structure():
     analysis = ContractAnalysis(
+        document_type="service_agreement",
         overall_assessment="The contract contains risks.",
         risks=[],
     )
 
+    assert analysis.document_type == "service_agreement"
     assert analysis.overall_assessment == "The contract contains risks."
     assert analysis.risks == []
 
@@ -60,4 +62,24 @@ def test_legal_basis_verification_status():
             article="632",
             explanation="Relevant provision.",
             verification_status="verified",
+        )
+
+
+def test_other_document_type_is_allowed():
+    analysis = ContractAnalysis(
+        document_type="other",
+        overall_assessment="This is an educational article.",
+        risks=[],
+    )
+
+    assert analysis.document_type == "other"
+    assert analysis.risks == []
+
+
+def test_invalid_document_type():
+    with pytest.raises(ValidationError):
+        ContractAnalysis(
+            document_type="invoice",
+            overall_assessment="This is an invoice.",
+            risks=[],
         )

@@ -2,7 +2,7 @@ from legal.legislation import LEGISLATION, search_legal_provisions
 
 
 def test_legislation_contains_eight_provisions():
-    assert len(LEGISLATION) == 8
+    assert len(LEGISLATION) == 11
 
 
 def test_article_632_exists():
@@ -35,3 +35,38 @@ def test_search_unknown_keyword_returns_empty_list():
     results = search_legal_provisions("spaceship")
 
     assert results == []
+
+
+def test_article_623_exists():
+    assert "623" in LEGISLATION
+
+
+def test_article_651_exists():
+    assert "651" in LEGISLATION
+
+
+def test_article_907_exists():
+    assert "907" in LEGISLATION
+
+
+def test_search_termination_returns_relevant_articles():
+    results = search_legal_provisions("розірвання договору")
+
+    article_numbers = {
+        provision["article"]
+        for provision in results
+    }
+
+    assert "651" in article_numbers
+    assert "907" in article_numbers
+
+
+def test_search_damages_returns_article_623():
+    results = search_legal_provisions("відшкодування збитків")
+
+    article_numbers = {
+        provision["article"]
+        for provision in results
+    }
+
+    assert "623" in article_numbers

@@ -3,7 +3,7 @@ from datetime import date
 
 SOURCE_URL = "https://zakon.rada.gov.ua/laws/show/435-15"
 
-LAST_VERIFIED = date(2026, 11, 20)
+LAST_UPDATED = date(2026, 11, 20)
 
 
 LEGISLATION = {
@@ -125,6 +125,70 @@ LEGISLATION = {
             "contractual liability",
             "penalties",
             "consequences of breach",
+        ],
+    },
+    "623": {
+        "act": "Civil Code of Ukraine",
+        "article": "623",
+        "title": "Damages caused by breach of an obligation",
+        "rule_summary": (
+            "A debtor who breaches an obligation must compensate "
+            "the creditor for the resulting damages. The creditor "
+            "must prove the amount of damages. The article also "
+            "addresses the assessment of actual losses and lost profits."
+        ),
+        "relevance": [
+            "damages",
+            "compensation for losses",
+            "lost profits",
+            "liability for breach",
+            "відшкодування збитків",
+            "упущена вигода",
+            "компенсація шкоди",
+        ],
+    },
+    "651": {
+        "act": "Civil Code of Ukraine",
+        "article": "651",
+        "title": "Grounds for amendment or termination of a contract",
+        "rule_summary": (
+            "A contract may generally be amended or terminated "
+            "by agreement of the parties, unless otherwise provided "
+            "by the contract or law. A court may amend or terminate "
+            "a contract in cases established by this article. "
+            "Unilateral refusal is possible where permitted by "
+            "the contract or law."
+        ),
+        "relevance": [
+            "contract termination",
+            "unilateral termination",
+            "amendment of a contract",
+            "termination procedure",
+            "розірвання договору",
+            "одностороння відмова",
+            "зміна договору",
+            "припинення договору",
+        ],
+    },
+    "907": {
+        "act": "Civil Code of Ukraine",
+        "article": "907",
+        "title": "Termination of a service agreement",
+        "rule_summary": (
+            "A service agreement may be terminated, including "
+            "through unilateral refusal, on the grounds and "
+            "according to the procedure established by the Civil "
+            "Code, another law, or the parties' agreement. "
+            "The procedure and consequences of termination "
+            "are determined by agreement or law."
+        ),
+        "relevance": [
+            "termination of a service agreement",
+            "unilateral refusal of services",
+            "service agreement termination procedure",
+            "розірвання договору про надання послуг",
+            "одностороння відмова від договору",
+            "припинення договору про послуги",
         ],
     },
 }

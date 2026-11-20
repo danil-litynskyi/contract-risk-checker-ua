@@ -1,5 +1,7 @@
 import streamlit as st
 from services.document_parser import extract_document_text
+from services.legal_analyzer import analyze_contract
+
 
 st.set_page_config(
     page_title="Contract Risk Checker UA",
@@ -7,12 +9,6 @@ st.set_page_config(
     layout="wide",
 )
 
-
-st.title("⚖️ Contract Risk Checker UA")
-
-st.subheader(
-    "AI-powered preliminary contract analysis"
-)
 
 st.markdown(
     """
@@ -22,43 +18,110 @@ st.markdown(
     legal risks and receive preliminary recommendations.
     """
 )
+
 st.divider()
+
 uploaded_file = st.file_uploader(
     "Upload your service agreement",
     type=["pdf", "docx"],
     accept_multiple_files=False,
 )
 
+
 if isinstance(uploaded_file, list):
     st.error("Please upload one file at a time.")
 
-
-
 elif uploaded_file is not None:
-    st.success(
-        f"Successfully uploaded: {uploaded_file.name}"
-    )
+    st.success(f"Successfully uploaded: {uploaded_file.name}")
 
-    if st.button("Extract document text"):
+    if st.button("Analyze contract", type="primary"):
         try:
-            text = extract_document_text(
-                uploaded_file.name,
-                uploaded_file.getvalue(),
-            )
+            with st.spinner("Extracting document text..."):
+                contract_text = extract_document_text(
+                    uploaded_file.name,
+                    uploaded_file.getvalue(),
+                )
 
-            st.success("Text extracted successfully!")
+            st.success("Document text extracted successfully!")
 
-            st.text_area(
-                "Extracted document text",
-                value=text,
-                height=300,
-            )
+            with st.expander("View extracted document text"):
+                st.text_area(
+                    "Contract text",
+                    value=contract_text,
+                    height=300,
+                )
 
-            st.caption(
-                f"Extracted characters: {len(text)}"
-            )
+            with st.spinner("Analyzing contract with AI..."):
+                analysis = analyze_contract(contract_text)
+
+            st.divider()
+            st.header("Analysis results")
+
+            st.header("Analysis results")
+
+            if analysis.document_type == "other":
+                st.warning(
+                    "The uploaded document does not appear to be a service agreement."
+                )
+                st.write(analysis.overall_assessment)
+
+            else:
+                st.subheader("Overall assessment")
+                st.write(analysis.overall_assessment)
+
+                st.subheader("Identified risks")
+
+
+            if not analysis.risks:
+                st.success("No specific risks were identified.")
+
+            for index, risk in enumerate(analysis.risks, start=1):
+                with st.container(border=True):
+                    st.markdown(f"### Risk #{index}")
+
+                    if risk.risk_level == "high":
+                        st.error("HIGH RISK")
+                    elif risk.risk_level == "medium":
+                        st.warning("MEDIUM RISK")
+                    else:
+                        st.success("LOW RISK")
+
+                    st.markdown("**Contract clause:**")
+                    st.write(risk.clause)
+
+                    st.markdown("**Explanation:**")
+                    st.write(risk.explanation)
+
+                    st.markdown("**Recommendation:**")
+                    st.write(risk.recommendation)
+
+                    st.markdown("**Legal basis:**")
+
+                    if risk.legal_basis:
+                        for basis in risk.legal_basis:
+                            st.markdown(
+                                f"**{basis.act_name}, "
+                                f"Article {basis.article}**"
+                            )
+                            st.write(basis.explanation)
+
+                            st.caption(
+                                f"Verification status: "
+                                f"{basis.verification_status}"
+                            )
+                    else:
+                        st.info(
+                            "No relevant legal provision was identified."
+                        )
 
         except Exception as error:
-            st.error(
-                f"Document processing failed: {error}"
-            )
+            st.error(f"Analysis failed: {error}")
+
+
+st.divider()
+
+st.caption(
+    "Disclaimer: This tool provides preliminary AI-assisted "
+    "information and does not constitute legal advice. "
+    "All legal references require independent verification."
+)

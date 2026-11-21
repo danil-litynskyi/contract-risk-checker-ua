@@ -1,9 +1,10 @@
 from legal.legislation import LEGISLATION, search_legal_provisions
 from legal.legislation import get_provisions_for_categories
+from legal.legislation import get_relevant_articles
 
 
-def test_legislation_contains_eight_provisions():
-    assert len(LEGISLATION) == 11
+def test_legislation_contains_twelve_provisions():
+    assert len(LEGISLATION) == 12
 
 
 def test_article_632_exists():
@@ -48,6 +49,12 @@ def test_article_651_exists():
 
 def test_article_907_exists():
     assert "907" in LEGISLATION
+
+
+def test_damages_category_includes_article_614():
+    articles = get_relevant_articles("damages")
+
+    assert "614" in articles
 
 
 def test_search_termination_returns_relevant_articles():

@@ -1,6 +1,7 @@
 import streamlit as st
 from services.document_parser import extract_document_text
 from services.legal_analyzer import analyze_contract
+from services.report_generator import generate_analysis_report
 
 
 st.set_page_config(
@@ -113,6 +114,17 @@ elif uploaded_file is not None:
                         st.info(
                             "No relevant legal provision was identified."
                         )
+            report_pdf = generate_analysis_report(
+                document_name=uploaded_file.name,
+                analysis=analysis,
+            )
+
+            st.download_button(
+                label="Download Analysis Report",
+                data=report_pdf,
+                file_name="contract_analysis_report.pdf",
+                mime="application/pdf",
+            )
 
         except Exception as error:
             st.error(f"Analysis failed: {error}")

@@ -152,12 +152,12 @@ LEGISLATION = {
         "article": "651",
         "title": "Grounds for amendment or termination of a contract",
         "rule_summary": (
-            "A contract may generally be amended or terminated "
-            "by agreement of the parties, unless otherwise provided "
-            "by the contract or law. A court may amend or terminate "
-            "a contract in cases established by this article. "
-            "Unilateral refusal is possible where permitted by "
-            "the contract or law."
+            "A contract may be amended or terminated by agreement "
+            "of the parties, unless otherwise provided by the contract "
+            "or law. Judicial termination may be available in cases "
+            "of material breach or other legally established grounds. "
+            "Unilateral refusal is possible where such a right is "
+            "provided by the contract or law."
         ),
         "relevance": [
             "contract termination",
@@ -174,14 +174,14 @@ LEGISLATION = {
         "act": "Civil Code of Ukraine",
         "article": "907",
         "title": "Termination of a service agreement",
-        "rule_summary": (
-            "A service agreement may be terminated, including "
-            "through unilateral refusal, on the grounds and "
-            "according to the procedure established by the Civil "
-            "Code, another law, or the parties' agreement. "
-            "The procedure and consequences of termination "
-            "are determined by agreement or law."
-        ),
+         "rule_summary": (
+             "A service agreement may be terminated, including through "
+             "unilateral refusal, on the grounds and according to the "
+             "procedure established by the Civil Code, other laws, "
+             "or the parties' agreement. The procedure and consequences "
+             "of termination are determined by the parties' agreement "
+             "or by law."
+         ),
         "relevance": [
             "termination of a service agreement",
             "unilateral refusal of services",
@@ -191,16 +191,36 @@ LEGISLATION = {
             "припинення договору про послуги",
         ],
     },
+    "614": {
+        "act": "Civil Code of Ukraine",
+        "article": "614",
+        "title": "Fault as a ground of liability for breach of obligation",
+        "rule_summary": (
+            "A person is liable for a breach of an obligation "
+            "if the breach occurred through that person's fault, "
+            "unless otherwise established by the contract or law. "
+            "A transaction that cancels or limits liability for "
+            "intentional breach of an obligation is void."
+        ),
+        "relevance": [
+            "exclusion of liability",
+            "limitation of liability",
+            "intentional breach",
+            "fault",
+            "contractual liability",
+        ],
+    },
 }
 
 
 LEGAL_CATEGORIES = {
     "termination": ["651", "907"],
-    "damages": ["623", "906"],
+    "damages": ["614", "623", "906"],
     "pricing": ["632", "903"],
     "performance": ["610", "611", "901"],
     "service_scope": ["638", "901"],
 }
+
 
 def get_relevant_articles(category: str) -> list[str]:
     return LEGAL_CATEGORIES.get(category, [])

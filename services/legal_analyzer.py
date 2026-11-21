@@ -55,6 +55,20 @@ class ContractAnalysis(BaseModel):
     risks: list[ContractRisk]
 
 
+def filter_legal_basis(
+    analysis: ContractAnalysis,
+    allowed_articles: set[str],
+) -> ContractAnalysis:
+    for risk in analysis.risks:
+        risk.legal_basis = [
+            basis
+            for basis in risk.legal_basis
+            if basis.article in allowed_articles
+        ]
+
+    return analysis
+
+
 def get_legal_context(categories: list[str]) -> str:
     provisions = get_provisions_for_categories(categories)
 
@@ -79,6 +93,12 @@ def analyze_contract(contract_text: str) -> ContractAnalysis:
         )
     legal_context = get_legal_context(classification.categories)
     print("CLASSIFICATION:", classification.categories)
+    print("LEGAL ARTICLES:", [
+        provision["article"]
+        for provision in get_provisions_for_categories(
+            classification.categories
+        )
+    ])
 
     response = client.responses.parse(
         model="gpt-5.4-mini",
@@ -125,9 +145,57 @@ def analyze_contract(contract_text: str) -> ContractAnalysis:
 
             "When analyzing compensation for damages, "
             "consider Article 623 where relevant. "
+            
+            "When analyzing clauses that exclude or limit liability "
+            "for intentional breach of an obligation, consider "
+            "Part 3 of Article 614 of the Civil Code of Ukraine. "
+            "If Article 614 is present in the legal database context "
+            "and directly applies to the clause, cite it as the primary "
+            "legal basis. Do not replace it with only general provisions. "
 
             "Do not cite a provision merely because it contains "
             "similar keywords. Explain its actual legal relevance."
+            "Apply a strict materiality standard when identifying risks. "
+
+            "Do not classify a clause as a legal risk merely because "
+            "it could be more detailed or professionally drafted. "
+
+            "Do not treat the absence of optional contractual provisions "
+            "as a legal defect unless it creates a concrete legal uncertainty "
+            "or a significant risk for a party. "
+
+            "Distinguish between actual legal non-compliance, "
+            "contractual ambiguity, and optional drafting improvements. "
+
+            "Do not assign a medium or high risk level to a clause "
+            "without explaining its specific legal or practical consequences. "
+
+            "If a clause is generally lawful but could be improved, "
+            "present the improvement as a recommendation rather than "
+            "an independent legal risk. "
+            "Do not attempt to identify a fixed number of risks. "
+
+            "Return only risks supported by specific contract clauses "
+            "and a relevant legal or practical concern. "
+
+            "Do not create separate risks for minor drafting preferences "
+            "that do not materially affect the parties' rights or obligations. "
+
+            "If a clause does not create a sufficiently significant risk, "
+            "do not include it in the risks list. "
+
+            "An empty risks list is acceptable when no material risks "
+            "are identified. "
+
+            "Do not force a legal basis for every drafting recommendation. "
+            "Do not assume that a written acceptance act is mandatory "
+            "for service agreements under Ukrainian law. "
+
+            "Distinguish between the legal validity of an acceptance "
+            "mechanism and the evidentiary consequences of using it. "
+
+            "Do not treat the absence of an acceptance act as a legal "
+            "violation unless a specific legal requirement applies. "
         ),
         input=(
             f"LEGAL DATABASE:\n{legal_context}\n\n"
@@ -148,7 +216,10 @@ def analyze_contract(contract_text: str) -> ContractAnalysis:
         )
     }
 
-
+    analysis = filter_legal_basis(
+        analysis,
+        allowed_articles,
+    )
 
     return analysis
 
@@ -164,7 +235,10 @@ def classify_contract(contract_text: str) -> PreliminaryClassification:
 
             "Identify all relevant categories of potential "
             "legal issues in the document. "
-
+            "Select the damages category when the contract contains "
+            "clauses concerning liability, exclusion or limitation "
+            "of liability, compensation for losses, damages, fault, "
+            "or intentional breach of obligations. "
             "Available categories are: "
             "service_scope, pricing, performance, damages, termination. "
 

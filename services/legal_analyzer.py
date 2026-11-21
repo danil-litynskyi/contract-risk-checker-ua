@@ -19,6 +19,13 @@ class LegalBasis(BaseModel):
     explanation: str = Field(
         description="Why this legal provision is relevant."
     )
+    applicability: Literal["direct", "indirect"] = Field(
+        description=(
+            "Direct if the provision specifically governs "
+            "the legal issue. Indirect if it only provides "
+            "supporting legal context."
+        )
+    )
     verification_status: Literal[
         "not_verified",
         "not_found"
@@ -155,6 +162,17 @@ def analyze_contract(contract_text: str) -> ContractAnalysis:
 
             "Do not cite a provision merely because it contains "
             "similar keywords. Explain its actual legal relevance."
+            "Classify the applicability of every cited legal provision. "
+            "Use 'direct' when the provision specifically governs "
+            "the legal issue identified in the contract clause. "
+            "Use 'indirect' when the provision provides supporting "
+            "legal context but does not directly regulate the issue. "
+            "Do not classify a provision as 'direct' merely because "
+            "its wording contains similar keywords. "
+            "Every legal provision must have a clear explanation "
+            "supporting its applicability classification. "
+            "Only cite provisions included in the provided legal database. "
+            "If no relevant provision is available, return an empty legal_basis. "
             "Apply a strict materiality standard when identifying risks. "
 
             "Do not classify a clause as a legal risk merely because "

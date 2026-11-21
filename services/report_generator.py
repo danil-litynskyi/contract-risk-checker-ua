@@ -140,9 +140,22 @@ def generate_analysis_report(
                         basis.explanation,
                     )
                     add_risk_field(
+                        "Applicability:",
+                        basis.applicability,
+                    )
+                    add_risk_field(
                         "Verification status:",
                         basis.verification_status,
                     )
+            else:
+                risk_content.append(
+                    Paragraph(
+                        "<b>Legal basis:</b> No sufficiently "
+                        "relevant provision was identified "
+                        "in the available legal database.",
+                        styles["UkrainianBody"],
+                    )
+                )
 
             story.append(KeepTogether(risk_content))
             story.append(Spacer(1, 8))

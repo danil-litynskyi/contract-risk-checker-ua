@@ -19,6 +19,7 @@ def create_test_analysis(articles: list[str]) -> ContractAnalysis:
                         act_name="Civil Code of Ukraine",
                         article=article,
                         explanation="Test explanation",
+                        applicability="direct",
                         verification_status="not_verified",
                     )
                     for article in articles

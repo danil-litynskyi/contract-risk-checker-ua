@@ -61,6 +61,7 @@ def test_legal_basis_verification_status():
             act_name="Civil Code of Ukraine",
             article="632",
             explanation="Relevant provision.",
+            applicability="direct",
             verification_status="verified",
         )
 

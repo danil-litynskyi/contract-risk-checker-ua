@@ -2,6 +2,20 @@ import streamlit as st
 from services.document_parser import extract_document_text
 from services.legal_analyzer import analyze_contract
 from services.report_generator import generate_analysis_report
+import logging
+from openai import (
+    APIConnectionError,
+    APIStatusError,
+    APITimeoutError,
+    AuthenticationError,
+    RateLimitError,
+)
+
+
+logging.basicConfig(
+    level=logging.ERROR,
+    format="%(asctime)s - %(levelname)s - %(message)s",
+)
 
 
 st.set_page_config(
@@ -58,11 +72,11 @@ elif uploaded_file is not None:
             st.divider()
             st.header("Analysis results")
 
-            st.header("Analysis results")
 
             if analysis.document_type == "other":
                 st.warning(
-                    "The uploaded document does not appear to be a service agreement."
+                    "The uploaded document does not appear to be "
+                    "a service agreement."
                 )
                 st.write(analysis.overall_assessment)
 
@@ -72,9 +86,8 @@ elif uploaded_file is not None:
 
                 st.subheader("Identified risks")
 
-
-            if not analysis.risks:
-                st.success("No specific risks were identified.")
+                if not analysis.risks:
+                    st.success("No specific risks were identified.")
 
             for index, risk in enumerate(analysis.risks, start=1):
                 with st.container(border=True):
@@ -126,8 +139,31 @@ elif uploaded_file is not None:
                 mime="application/pdf",
             )
 
-        except Exception as error:
-            st.error(f"Analysis failed: {error}")
+        except AuthenticationError:
+            st.error("API authentication failed. Please contact support.")
+
+        except RateLimitError:
+            st.error(
+                "The API usage limit or available quota has been reached. "
+                "Please try again later."
+            )
+
+        except APITimeoutError:
+            st.error("The AI service took too long to respond. Please try again.")
+
+        except APIConnectionError:
+            st.error("Unable to connect to the AI service. Please try again.")
+
+        except APIStatusError:
+            logging.exception("OpenAI API returned an unsuccessful status.")
+            st.error("The AI service returned an error. Please try again later.")
+
+        except ValueError as error:
+            st.warning(str(error))
+
+        except Exception:
+            logging.exception("Unexpected contract analysis error.")
+            st.error("An unexpected error occurred. Please try again later.")
 
 
 st.divider()

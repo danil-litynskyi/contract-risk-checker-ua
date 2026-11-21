@@ -67,3 +67,14 @@ def test_analysis_removes_all_unauthorized_articles():
     result = filter_legal_basis(analysis, {"614"})
 
     assert result.risks[0].legal_basis == []
+
+
+def test_filter_legal_basis_corrects_act_name():
+    analysis = create_test_analysis(articles=["614"])
+    analysis.risks[0].legal_basis[0].act_name = "Incorrect Act"
+
+    result = filter_legal_basis(analysis, {"614"})
+
+    assert result.risks[0].legal_basis[0].act_name == (
+        "Civil Code of Ukraine"
+    )

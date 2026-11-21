@@ -174,13 +174,13 @@ LEGISLATION = {
         "act": "Civil Code of Ukraine",
         "article": "907",
         "title": "Termination of a service agreement",
-         "rule_summary": (
-             "A service agreement may be terminated, including through "
-             "unilateral refusal, on the grounds and according to the "
-             "procedure established by the Civil Code, other laws, "
-             "or the parties' agreement. The procedure and consequences "
-             "of termination are determined by the parties' agreement "
-             "or by law."
+        "rule_summary": (
+            "A service agreement may be terminated, including through "
+            "unilateral refusal, on the grounds and according to the "
+            "procedure established by the Civil Code, other laws, "
+            "or the parties' agreement. The procedure and consequences "
+            "of termination are determined by the parties' agreement "
+            "or by law."
          ),
         "relevance": [
             "termination of a service agreement",
@@ -261,5 +261,3 @@ def get_provisions_for_categories(
             provisions[article_number] = provision
 
     return list(provisions.values())
-
-print(get_provisions_for_categories(["service_scope", "performance"]))

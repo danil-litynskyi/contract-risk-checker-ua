@@ -1,7 +1,6 @@
 from io import BytesIO
 from datetime import datetime
-
-from reportlab.lib import colors
+from pathlib import Path
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -12,14 +11,16 @@ from reportlab.platypus import (
     SimpleDocTemplate,
     Paragraph,
     Spacer,
-    Table,
-    TableStyle,
     KeepTogether,
 )
 
-FONT_PATH = r"C:\Windows\Fonts\arial.ttf"
 
-pdfmetrics.registerFont(TTFont("Arial", FONT_PATH))
+BASE_DIR = Path(__file__).resolve().parent.parent
+FONT_PATH = BASE_DIR / "fonts" / "DejaVuSans.ttf"
+
+pdfmetrics.registerFont(
+    TTFont("DejaVuSans", str(FONT_PATH))
+)
 
 
 def generate_analysis_report(
@@ -44,7 +45,7 @@ def generate_analysis_report(
     styles.add(ParagraphStyle(
         name="UkrainianTitle",
         parent=styles["Title"],
-        fontName="Arial",
+        fontName="DejaVuSans",
         fontSize=18,
         alignment=TA_CENTER,
         spaceAfter=12,
@@ -53,7 +54,7 @@ def generate_analysis_report(
     styles.add(ParagraphStyle(
         name="UkrainianBody",
         parent=styles["BodyText"],
-        fontName="Arial",
+        fontName="DejaVuSans",
         fontSize=10,
         leading=15,
         spaceAfter=6,
@@ -62,7 +63,7 @@ def generate_analysis_report(
     styles.add(ParagraphStyle(
         name="UkrainianHeading",
         parent=styles["Heading2"],
-        fontName="Arial",
+        fontName="DejaVuSans",
         fontSize=13,
         spaceBefore=12,
         spaceAfter=6,
